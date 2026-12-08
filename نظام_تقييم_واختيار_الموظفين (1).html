@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نظام تقييم واختيار الموظفين</title>
+<style>
+:root{--navy:#17324d;--teal:#167c80;--gold:#d4a84f;--bg:#f4f7fa;--ink:#243447;--muted:#68798a;--line:#dce5ec;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink);line-height:1.8}
+header{background:linear-gradient(120deg,#17324d,#205b69);color:white;padding:30px 6%;border-bottom:5px solid var(--gold)}
+header .eyebrow{color:#c9e2e1;font-size:13px}h1{margin:5px 0;font-size:clamp(24px,4vw,36px)}header p{margin:0;color:#e2edf2}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 6%;background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
+nav a{color:var(--navy);text-decoration:none;padding:8px 13px;border-radius:8px;font-size:14px}nav a:hover{background:#eaf2f4}
+main{max-width:1120px;margin:26px auto;padding:0 18px}.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:0 5px 18px #17324d0b;margin-bottom:18px}
+h2{font-size:21px;color:var(--navy);margin:0 0 15px}h3{font-size:16px;color:var(--teal);margin:16px 0 8px}
+.small{font-size:13px;color:var(--muted)}.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+label{display:block;font-weight:bold;font-size:13px;margin-bottom:5px}
+input,select{width:100%;padding:11px;border:1px solid #ccd8e1;border-radius:9px;background:white;font:inherit;color:var(--ink)}
+input:focus,select:focus{outline:2px solid #b8dddd;border-color:var(--teal)}
+button{border:0;border-radius:9px;padding:12px 18px;background:var(--teal);color:white;font:inherit;font-weight:bold;cursor:pointer}
+button.secondary{background:#e9f0f4;color:var(--navy)}button:hover{filter:brightness(.96)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
+.metric{background:#f2f7f8;border-radius:12px;padding:15px;text-align:center}.metric strong{font-size:30px;color:var(--teal);display:block}
+.result{border:1px solid var(--line);border-radius:12px;padding:17px;margin-top:15px;background:#fbfdfd}
+.pill{display:inline-block;padding:5px 12px;border-radius:30px;font-weight:bold;font-size:13px}
+.accept{background:#e0f4e9;color:#17643b}.wait{background:#fff2d7;color:#805600}.reject{background:#fde6e5;color:#9b302b}
+ul{padding-right:22px}.tree{display:flex;flex-direction:column;align-items:center;gap:8px}
+.node{padding:10px 15px;border:1px solid #9db6c4;background:#f3f8fa;border-radius:10px;text-align:center;max-width:100%}
+.branches{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}.branch{border-top:3px solid var(--teal);padding:10px;background:#f7fafb;border-radius:8px;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid var(--line);padding:9px;text-align:right}th{background:#edf4f5;color:var(--navy)}
+footer{text-align:center;color:var(--muted);padding:24px;font-size:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.fields{grid-template-columns:1fr}.branches{grid-template-columns:1fr}nav{position:static}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">نموذج أكاديمي تطبيقي • تحليل وتصميم نظم الأعمال (1)</div>
+ <h1>نظام تقييم واختيار الموظفين</h1>
+ <p>منصة مساندة لاتخاذ قرار التوظيف بطريقة واضحة وقابلة للتفسير</p>
+</header>
+<nav>
+ <a href="#evaluate">تقييم مرشح</a><a href="#logic">آلية القرار</a><a href="#tree">شجرة القرار</a><a href="#table">جدول القرار</a><a href="#about">عن النظام</a>
+</nav>
+<main>
+<div class="grid">
+<section class="card" id="evaluate">
+<h2>إدخال بيانات المرشح</h2>
+<p class="small">أدخل البيانات ثم اضغط «احسب القرار». جميع الدرجات من 0 إلى 100، ويُستخدم النموذج لأغراض تعليمية وتجريبية.</p>
+<div class="fields">
+ <div><label for="name">اسم المرشح</label><input id="name" placeholder="مثال: أحمد محمد"></div>
+ <div><label for="job">الوظيفة المتقدم لها</label><input id="job" placeholder="مثال: أخصائي موارد بشرية"></div>
+ <div><label for="education">ملاءمة المؤهل العلمي</label><select id="education"><option value="100">مرتبط تماماً (100)</option><option value="80">مرتبط إلى حد كبير (80)</option><option value="60">مرتبط جزئياً (60)</option><option value="0">غير مستوفٍ لمتطلب المؤهل (0)</option></select></div>
+ <div><label for="experience">ملاءمة الخبرة العملية</label><select id="experience"><option value="100">خبرة تتجاوز المطلوب (100)</option><option value="80">خبرة مناسبة (80)</option><option value="60">خبرة محدودة (60)</option><option value="30">لا توجد خبرة ذات صلة (30)</option></select></div>
+ <div><label for="skills">المهارات الفنية</label><input id="skills" type="number" min="0" max="100" value="80"></div>
+ <div><label for="interview">نتيجة المقابلة</label><input id="interview" type="number" min="0" max="100" value="80"></div>
+ <div><label for="communication">مهارات التواصل</label><input id="communication" type="number" min="0" max="100" value="80"></div>
+ <div><label for="availability">التفرغ والقدرة على مباشرة العمل</label><select id="availability"><option value="yes">متاح</option><option value="no">غير متاح حالياً</option></select></div>
+</div>
+<div class="actions"><button onclick="evaluateCandidate()">احسب القرار الآن</button><button class="secondary" onclick="demo()">تجربة بيانات افتراضية</button><button class="secondary" onclick="resetForm()">مسح البيانات</button></div>
+<div id="result" class="result" aria-live="polite"><strong>بانتظار التقييم</strong><p class="small">ستظهر النتيجة وأسبابها هنا بعد إدخال البيانات.</p></div>
+</section>
+<aside>
+ <div class="card">
+ <h2>ملخص النموذج</h2>
+ <div class="metric"><strong>100</strong><span>الدرجة النهائية</span></div>
+ <h3>الأوزان المعتمدة</h3>
+ <table><tr><th>المعيار</th><th>الوزن</th></tr>
+ <tr><td>المؤهل العلمي</td><td>20%</td></tr><tr><td>الخبرة</td><td>20%</td></tr><tr><td>المهارات الفنية</td><td>25%</td></tr><tr><td>المقابلة</td><td>25%</td></tr><tr><td>التواصل</td><td>10%</td></tr></table>
+ <p class="small">شرط إضافي: التفرغ مطلوب للترشيح النهائي. عدم التفرغ يوجّه الحالة إلى قائمة الانتظار مهما كانت الدرجة.</p>
+ </div>
+ <div class="card"><h2>حدود القرار</h2>
+ <p><span class="pill accept">80–100 قبول مبدئي</span></p>
+ <p><span class="pill wait">65–79 قائمة انتظار / تقييم إضافي</span></p>
+ <p><span class="pill reject">أقل من 65 عدم ترشيح</span></p>
+ </div>
+</aside>
+</div>
+<section class="card" id="logic">
+<h2>كيف يتخذ النظام القرار؟</h2>
+<p>يحسب النظام الدرجة الموزونة وفق المعادلة التالية:</p>
+<p style="direction:ltr;text-align:center;font-weight:bold;background:#f1f6f7;padding:13px;border-radius:9px">Score = (Education × 0.20) + (Experience × 0.20) + (Skills × 0.25) + (Interview × 0.25) + (Communication × 0.10)</p>
+<p>بعد حساب الدرجة، يطبّق النظام شرط التفرغ ثم يقارن الدرجة بحدود القرار. لا يعتمد القرار على معيار واحد منفرداً، بل على مجموعة معايير معلنة.</p>
+</section>
+<section class="card" id="tree">
+<h2>شجرة القرار</h2>
+<div class="tree">
+ <div class="node">بدء تقييم المرشح وإدخال البيانات</div><div>↓</div>
+ <div class="node">هل المرشح متاح لمباشرة العمل؟</div>
+ <div class="branches">
+  <div class="branch"><b>لا</b><p>قائمة انتظار</p><small>السبب: شرط التفرغ غير متحقق</small></div>
+  <div class="branch"><b>نعم + الدرجة 80 فأكثر</b><p class="pill accept">قبول مبدئي</p><small>استيفاء الحد الأعلى</small></div>
+  <div class="branch"><b>نعم + الدرجة أقل من 80</b><p>مقارنة الدرجة:</p><small>65–79: انتظار<br>أقل من 65: عدم ترشيح</small></div>
+ </div>
+</div>
+</section>
+<section class="card" id="table">
+<h2>جدول القرار</h2>
+<table>
+<tr><th>التفرغ</th><th>الدرجة</th><th>القرار</th><th>الإجراء</th></tr>
+<tr><td>غير متاح</td><td>أي درجة</td><td>قائمة انتظار</td><td>إعادة التواصل عند توفر الشاغر أو تغير التفرغ</td></tr>
+<tr><td>متاح</td><td>80 إلى 100</td><td>قبول مبدئي</td><td>استكمال التحقق والموافقات الرسمية</td></tr>
+<tr><td>متاح</td><td>65 إلى أقل من 80</td><td>قائمة انتظار / تقييم إضافي</td><td>مقابلة إضافية أو مقارنة بمرشحين آخرين</td></tr>
+<tr><td>متاح</td><td>أقل من 65</td><td>عدم ترشيح</td><td>إغلاق الطلب مع توثيق أسباب القرار</td></tr>
+</table>
+</section>
+<section class="card" id="about">
+<h2>عن النظام وحدوده</h2>
+<h3>الهدف</h3><p>مساعدة مسؤول التوظيف على تنظيم تقييم المتقدمين للوظائف وتوحيد المعايير وإظهار مبررات القرار.</p>
+<h3>نقاط القوة</h3><ul><li>سرعة إصدار نتيجة أولية وفق قواعد معلنة.</li><li>وضوح الأوزان وحدود التصنيف.</li><li>قابلية تفسير النتيجة وإظهار أثر كل معيار.</li><li>إمكانية تجربة سيناريوهات متعددة.</li></ul>
+<h3>نقاط الضعف والمخاطر</h3><ul><li>الدرجات والأوزان تقديرية وتحتاج اعتماداً من جهة التوظيف.</li><li>قد تتأثر المدخلات بالتقييم الشخصي للمقابل.</li><li>لا يغني النظام عن التحقق من الوثائق والمراجع والمقابلة البشرية.</li><li>قد لا تعكس الدرجة جميع جوانب أداء المرشح أو إمكاناته.</li></ul>
+<h3>التحسينات المقترحة</h3><ul><li>اختبار النموذج على بيانات تاريخية مجهولة الهوية وقياس دقته.</li><li>مراجعة الأوزان دورياً وإشراك المختصين.</li><li>تدقيق النتائج لاحتمال التحيز، وتوثيق أسباب أي قرار بشري مخالف.</li><li>إضافة صلاحيات وصول وحماية للبيانات وسجل تدقيق عند تحويله إلى نظام إنتاجي.</li></ul>
+<p class="small">تنبيه: هذه نسخة تعليمية أمامية لا تحفظ البيانات ولا تتصل بقاعدة بيانات. لا تُستخدم لاتخاذ قرارات توظيف فعلية دون مراجعة بشرية واعتماد رسمي واختبار للعدالة والدقة.</p>
+</section>
+</main>
+<footer>مشروع تطبيقي لمقرر تحليل وتصميم نظم الأعمال (1) • نموذج أولي تعليمي</footer>
+<script>
+function val(id){return Number(document.getElementById(id).value)}
+function evaluateCandidate(){
+ const name=document.getElementById('name').value.trim()||'المرشح';
+ const job=document.getElementById('job').value.trim()||'الوظيفة المحددة';
+ const e=val('education'),x=val('experience'),s=val('skills'),i=val('interview'),c=val('communication');
+ for(const [id,v] of [['skills',s],['interview',i],['communication',c]]){if(!Number.isFinite(v)||v<0||v>100){alert('يرجى إدخال درجات من 0 إلى 100');return}}
+ const score=e*.2+x*.2+s*.25+i*.25+c*.1;
+ const available=document.getElementById('availability').value==='yes';
+ let decision,cls,action;
+ if(!available){decision='قائمة انتظار';cls='wait';action='إعادة التواصل عند توفر الشاغر أو تغير موعد المباشرة.'}
+ else if(score>=80){decision='قبول مبدئي';cls='accept';action='استكمال التحقق من الوثائق والمراجع والموافقات الرسمية.'}
+ else if(score>=65){decision='قائمة انتظار / تقييم إضافي';cls='wait';action='إجراء مقابلة إضافية أو مقارنة المرشح بمتقدمين آخرين.'}
+ else{decision='عدم ترشيح';cls='reject';action='عدم الانتقال للمرحلة التالية وفق الحدود المعتمدة في النموذج.'}
+ const items=[['المؤهل العلمي',e,.20],['الخبرة العملية',x,.20],['المهارات الفنية',s,.25],['المقابلة',i,.25],['التواصل',c,.10]];
+ const reasons=items.map(([n,v,w])=>`<li>${n}: ${v}/100، مساهمته في النتيجة ${(v*w).toFixed(1)} نقطة.</li>`).join('');
+ let why= !available?'لم يتحقق شرط التفرغ، لذلك طبّق النظام قاعدة الانتظار بغض النظر عن الدرجة.':score>=80?'الدرجة الموزونة بلغت 80 أو أكثر، مع تحقق شرط التفرغ.':score>=65?'الدرجة الموزونة بين 65 وأقل من 80، لذا يلزم تقييم إضافي.':'الدرجة الموزونة أقل من 65، وهي دون الحد الأدنى للترشيح.';
+ document.getElementById('result').innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>نتيجة ${name} — ${job}</strong><span class="pill ${cls}">${decision}</span></div><div class="metric" style="margin:12px 0"><strong>${score.toFixed(1)} / 100</strong><span>الدرجة الموزونة</span></div><h3>لماذا صدر هذا القرار؟</h3><p>${why}</p><h3>تفصيل احتساب الدرجة</h3><ul>${reasons}</ul><h3>الإجراء المقترح</h3><p>${action}</p><p class="small">هذا تفسير للقواعد المبرمجة وليس حكماً نهائياً على كفاءة الشخص.</p>`;
+}
+function demo(){document.getElementById('name').value='سارة أحمد';document.getElementById('job').value='أخصائي موارد بشرية';document.getElementById('education').value='100';document.getElementById('experience').value='80';document.getElementById('skills').value='90';document.getElementById('interview').value='85';document.getElementById('communication').value='90';document.getElementById('availability').value='yes';evaluateCandidate()}
+function resetForm(){document.querySelectorAll('input').forEach(x=>x.value='');document.getElementById('education').value='100';document.getElementById('experience').value='100';document.getElementById('availability').value='yes';document.getElementById('skills').value='80';document.getElementById('interview').value='80';document.getElementById('communication').value='80';document.getElementById('result').innerHTML='<strong>بانتظار التقييم</strong><p class="small">ستظهر النتيجة هنا بعد إدخال البيانات.</p>'}
+</script>
+</body></html>
